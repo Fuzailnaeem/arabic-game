@@ -1,0 +1,916 @@
+@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap");
+
+.stage.wide {
+  max-width: 760px;
+  /* UPDATED: fluid padding so it doesn't hug edges on mobile */
+  width: 100%;
+  padding-inline: clamp(12px, 4vw, 24px);
+  margin-inline: auto;
+}
+
+.ar-root {
+  --ar: var(--accent);
+  --ar-ink: var(--accent-ink);
+}
+
+/* ---------- Fonts ---------- */
+.ar-text {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  line-height: 1.9;
+}
+.ur-text {
+  font-family: "Noto Naskh Arabic", "Amiri", serif;
+  line-height: 1.8;
+}
+
+/* ---------- Top nav ---------- */
+.ar-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  /* UPDATED: allow wrap on very small screens */
+  flex-wrap: wrap;
+}
+.ar-back,
+.ar-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  /* UPDATED: comfortable touch target */
+  min-width: 38px;
+  touch-action: manipulation;
+}
+.ar-back:hover,
+.ar-icon:hover {
+  background: var(--surface-3);
+}
+.ar-nav {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  /* UPDATED: keep nav from overflowing on tiny screens */
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ar-nav::-webkit-scrollbar {
+  display: none;
+}
+.ar-nav button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 2px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  /* UPDATED: bigger tap area */
+  min-height: 40px;
+}
+.ar-nav button span {
+  display: none;
+}
+@media (min-width: 560px) {
+  .ar-nav button span {
+    display: inline;
+  }
+  .ar-nav button {
+    padding: 8px 6px;
+  }
+}
+.ar-nav button.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ---------- Basics ---------- */
+.ar-card {
+  margin-bottom: 14px;
+  /* UPDATED: fluid padding for small screens */
+  padding: clamp(14px, 4vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: left;
+}
+.ar-h {
+  margin: 0 0 6px;
+  font-size: clamp(16px, 4.5vw, 18px); /* UPDATED */
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.ar-lead {
+  margin: 8px 0 14px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.ar-muted {
+  margin: 2px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.ar-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--ar);
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.ar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ar);
+  color: var(--ar-ink);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ar-chip.dim {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+}
+.ar-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap; /* UPDATED */
+}
+.ar-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s, background 0.15s;
+  /* UPDATED: solid tap target + no text overflow */
+  min-height: 46px;
+  touch-action: manipulation;
+  text-align: center;
+}
+.ar-btn:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+.ar-btn.primary {
+  border-color: transparent;
+  background: var(--ar);
+  color: var(--ar-ink);
+}
+.ar-btn.primary:hover:not(:disabled) {
+  background: var(--ar);
+  filter: brightness(1.08);
+}
+.ar-btn.ghost {
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+.ar-btn.danger {
+  border-color: var(--bad);
+  background: none;
+  color: var(--bad);
+}
+.ar-btn.small {
+  width: auto;
+  margin: 0 0 0 auto;
+  padding: 6px 12px;
+  font-size: 12px;
+  min-height: 34px;
+}
+.ar-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ar-bar {
+  flex: 1;
+  height: 8px;
+  margin: 10px 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-3);
+  /* UPDATED: prevents flex blowout */
+  min-width: 0;
+}
+.ar-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--w, var(--ar));
+  transition: width 0.3s;
+}
+
+.ar-stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--muted);
+}
+.ar-stars .on {
+  color: var(--ar);
+}
+
+/* ---------- Welcome / Dashboard ---------- */
+.ar-welcome {
+  text-align: center;
+}
+.ar-hero-ar {
+  display: block;
+  /* UPDATED: scale hero on small screens */
+  font-size: clamp(32px, 9vw, 44px);
+  line-height: 1.5;
+  color: var(--ar);
+}
+.ar-points {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.ar-points li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.ar-hello {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap; /* UPDATED */
+}
+.ar-avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--ar);
+  color: var(--ar-ink);
+  font-size: 22px;
+  font-weight: 700;
+  flex-shrink: 0; /* UPDATED */
+}
+
+.ar-stats {
+  display: grid;
+  /* UPDATED: auto-fit keeps 4 across on wide, 2 on mobile */
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.ar-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ar);
+  min-width: 0; /* UPDATED */
+}
+.ar-stat b {
+  font-family: var(--mono);
+  font-size: clamp(18px, 5vw, 20px); /* UPDATED */
+  color: var(--ink);
+}
+.ar-stat span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ar-continue .ar-chip {
+  background: var(--w);
+  color: #0a0a0a;
+}
+
+.ar-badges {
+  display: grid;
+  /* UPDATED: tighter min on small screens */
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+@media (max-width: 380px) {
+  .ar-badges {
+    grid-template-columns: 1fr;
+  }
+}
+.ar-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--ar);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ar);
+  min-width: 0;
+}
+.ar-badge b {
+  font-size: 13px;
+  color: var(--ink);
+}
+.ar-badge span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ar-badge.locked {
+  border-color: var(--line);
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+/* ---------- Map ---------- */
+.ar-selected {
+  border-color: var(--w);
+}
+.ar-world-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap; /* UPDATED */
+}
+.ar-world-head b {
+  font-size: 15px;
+}
+.ar-world-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--w);
+  color: #0a0a0a;
+}
+.ar-rows {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 5vw, 28px); /* UPDATED */
+}
+.ar-row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  /* UPDATED: prevent overflow on narrow screens */
+  gap: 8px;
+  min-width: 0;
+}
+.ar-row.rev {
+  flex-direction: row-reverse;
+}
+.ar-row::before {
+  content: "";
+  position: absolute;
+  top: 26px;
+  right: 26px;
+  left: 26px;
+  border-top: 2px dashed var(--line-strong);
+}
+.ar-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  /* UPDATED: fluid node size */
+  width: clamp(44px, 12vw, 52px);
+  height: clamp(44px, 12vw, 52px);
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+.ar-node.done {
+  border-color: transparent;
+  background: var(--w);
+  color: #0a0a0a;
+}
+.ar-node.open {
+  border-color: var(--w);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--w) 25%, transparent);
+}
+.ar-node.locked,
+.ar-node.soon {
+  border-style: dashed;
+  color: var(--muted);
+}
+.ar-node.picked {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.ar-node-stars {
+  position: absolute;
+  bottom: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--w);
+  /* UPDATED: keep stars from being clipped on tight rows */
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* ---------- Lesson ---------- */
+.ar-lesson-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 8px; /* UPDATED */
+  flex-wrap: wrap; /* UPDATED */
+}
+.ar-dots {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 18px;
+}
+.ar-dots i {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  min-width: 0;
+}
+.ar-dots i.on {
+  background: var(--w, var(--ar));
+}
+.ar-lesson-body.center {
+  text-align: center;
+}
+.ar-big {
+  display: block;
+  margin: 6px 0;
+  /* UPDATED: scales down on phones */
+  font-size: clamp(34px, 11vw, 46px);
+  line-height: 1.7;
+  word-break: break-word;
+}
+.ar-tr {
+  margin: 2px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ar);
+}
+.ar-sub {
+  margin: 2px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ar-en-big {
+  font-size: 17px;
+  font-weight: 600;
+}
+.ar-audio-row,
+.ar-listen {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 14px;
+  flex-wrap: wrap; /* UPDATED */
+}
+.ar-audio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 36px; /* UPDATED */
+  touch-action: manipulation;
+}
+.ar-audio:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+.ar-audio:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ar-meanings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+  text-align: left;
+}
+/* UPDATED: single column on very small screens */
+@media (max-width: 400px) {
+  .ar-meanings {
+    grid-template-columns: 1fr;
+  }
+}
+.ar-meanings > div {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  min-width: 0;
+}
+.ar-meanings p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.ar-lesson-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  /* UPDATED: stack on very small screens */
+  flex-wrap: wrap;
+}
+.ar-lesson-nav .ar-btn {
+  margin-top: 0;
+  flex: 1 1 140px; /* UPDATED */
+}
+.ar-bubble,
+.ar-example {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.ar-bubble.b {
+  margin-left: 24px;
+  border-color: var(--ar);
+}
+.ar-bubble.a {
+  margin-right: 24px;
+}
+/* UPDATED: reduce bubble indent on phones */
+@media (max-width: 480px) {
+  .ar-bubble.b {
+    margin-left: 12px;
+  }
+  .ar-bubble.a {
+    margin-right: 12px;
+  }
+}
+.ar-bubble-ar {
+  display: block;
+  font-size: clamp(20px, 6vw, 26px); /* UPDATED */
+}
+
+/* ---------- Quiz ---------- */
+.ar-quiz-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap; /* UPDATED */
+}
+.ar-quiz-top .ar-bar {
+  margin: 0;
+  min-width: 80px; /* UPDATED */
+}
+.ar-hearts {
+  display: flex;
+  gap: 3px;
+  color: var(--muted);
+}
+.ar-hearts .on {
+  color: var(--bad);
+}
+.ar-quiz-title {
+  margin: 14px 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ar-prompt {
+  margin: 6px 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.ar-promptbox {
+  margin-bottom: 14px;
+  padding: clamp(10px, 3vw, 14px); /* UPDATED */
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  text-align: center;
+}
+.ar-options {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ar-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+  min-height: 46px; /* UPDATED */
+  touch-action: manipulation;
+  text-align: center;
+}
+.ar-opt:hover:not(:disabled) {
+  border-color: var(--ar);
+}
+.ar-opt.sel {
+  border-color: var(--ar);
+  background: color-mix(in srgb, var(--ar) 12%, var(--surface-2));
+}
+.ar-opt.right {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, var(--surface-2));
+}
+.ar-opt.wrong {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 14%, var(--surface-2));
+}
+.ar-opt:disabled {
+  cursor: default;
+}
+.ar-opt-ar {
+  font-size: clamp(20px, 6vw, 24px); /* UPDATED */
+}
+.ar-opt-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.ar-match {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+/* UPDATED: stack columns on very narrow screens if needed */
+@media (max-width: 360px) {
+  .ar-match {
+    grid-template-columns: 1fr;
+  }
+}
+.ar-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.ar-pair {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px; /* UPDATED */
+  touch-action: manipulation;
+  text-align: center;
+  word-break: break-word;
+}
+.ar-pair.picked {
+  border-color: var(--ar);
+  background: color-mix(in srgb, var(--ar) 12%, var(--surface-2));
+}
+.ar-pair.done {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, var(--surface-2));
+  opacity: 0.8;
+}
+.ar-pair.flash {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 14%, var(--surface-2));
+}
+.ar-hint {
+  margin: 12px 0 0;
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.ar-answerline,
+.ar-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+}
+.ar-answerline {
+  min-height: 62px;
+  margin-bottom: 12px;
+  border: 1.5px dashed var(--line-strong);
+}
+.ar-bank {
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.ar-tile {
+  padding: 6px 14px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: clamp(18px, 6vw, 22px); /* UPDATED */
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 40px; /* UPDATED */
+}
+.ar-tile:hover:not(:disabled) {
+  border-color: var(--ar);
+}
+.ar-placeholder {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ar-feedback {
+  margin-top: 16px;
+  padding: clamp(10px, 3vw, 14px); /* UPDATED */
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.ar-feedback.good {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 10%, var(--surface));
+}
+.ar-feedback.bad {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, var(--surface));
+}
+.ar-feedback > b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+.ar-explain {
+  margin: 6px 0 4px;
+  text-align: center;
+}
+.ar-explain-ar {
+  display: block;
+  font-size: clamp(20px, 6vw, 26px); /* UPDATED */
+}
+
+/* ---------- Result / misc ---------- */
+.ar-result {
+  text-align: center;
+}
+.ar-result-stars {
+  margin: 8px 0;
+  color: var(--ar);
+}
+.ar-reward {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 10px 0;
+  font-size: 15px;
+  font-weight: 700;
+  flex-wrap: wrap; /* UPDATED */
+}
+.ar-reward span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ar);
+}
+.ar-worlddone {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--w);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--w) 12%, var(--surface));
+  color: var(--w);
+}
+.ar-kv {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  gap: 10px; /* UPDATED */
+  flex-wrap: wrap; /* UPDATED */
+}
+.ar-kv b {
+  font-family: var(--mono);
+}
+.ar-world-line {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.ar-world-line .ar-bar {
+  margin: 6px 0 0;
+}
+.ar-theme {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  flex-wrap: wrap; /* UPDATED */
+}
+.ar-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0; /* UPDATED */
+}
+
+/* ---------- UPDATED: large-screen niceties ---------- */
+@media (min-width: 900px) {
+  .stage.wide {
+    max-width: 820px;
+  }
+}
+
+/* ---------- UPDATED: reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ar-btn,
+  .ar-bar span,
+  .ar-opt,
+  .ar-node {
+    transition: none;
+  }
+}

@@ -1,0 +1,76 @@
+.dash {
+  margin-bottom: 22px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--surface-2);
+}
+
+.dash-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dash-head .sec-title {
+  margin: 0;
+}
+
+.dash-toggle {
+  display: flex;
+  gap: 6px;
+}
+.dash-toggle button {
+  padding: 4px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dash-toggle button.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.dash .vs-box .num {
+  font-size: 36px;
+}
+.vs-box .cap {
+  margin-bottom: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.vs-box .solo-line {
+  padding-top: 6px;
+  border-top: 2px solid currentColor;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.share-bar {
+  display: flex;
+  height: 10px;
+  margin: 12px 0 8px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.share-bar .x {
+  background: var(--x);
+}
+.share-bar .o {
+  background: var(--o);
+}
+
+.dash .vs-foot {
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 4px;
+}
