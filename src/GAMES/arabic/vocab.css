@@ -1,0 +1,346 @@
+/* ---------- Vocabulary home ---------- */
+.vc-line {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.vc-line .ar-bar {
+  margin: 6px 0 0;
+}
+.vc-line b {
+  font-family: var(--mono);
+}
+
+.vc-cats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (min-width: 560px) {
+  .vc-cats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.vc-cat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.vc-cat:hover {
+  border-color: var(--w);
+}
+.vc-cat:active {
+  transform: scale(0.98);
+}
+.vc-cat b {
+  font-size: 14px;
+}
+.vc-cat .ar-muted {
+  font-size: 11px;
+}
+.vc-cat .ar-bar {
+  width: 100%;
+  margin: 6px 0 0;
+}
+.vc-glyph {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--w);
+  color: #0a0a0a;
+  font-size: 20px;
+  line-height: 1;
+}
+.vc-glyph .ar-text {
+  line-height: 1.2;
+}
+.vc-cat-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 6px;
+}
+
+/* ---------- Modes ---------- */
+.vc-modes {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.vc-mode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.vc-mode:hover:not(:disabled) {
+  border-color: var(--ar);
+}
+.vc-mode:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.vc-mode-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--ar);
+  color: var(--ar-ink);
+}
+.vc-mode-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+.vc-mode-info b {
+  font-size: 14px;
+}
+.vc-mode-info small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Word list ---------- */
+.vc-words {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.vc-word {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.vc-word:hover {
+  border-color: var(--line-strong);
+}
+.vc-word-ar {
+  min-width: 90px;
+  font-size: 22px;
+  text-align: center;
+}
+.vc-word-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.vc-word-info b {
+  font-size: 13px;
+  color: var(--ar);
+}
+.vc-word-info small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.vc-word-state {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.vc-dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.vc-dot.due { background: var(--bad); }
+.vc-dot.learning { background: var(--ar); }
+.vc-dot.mastered { background: var(--good); }
+
+/* ---------- Flip card ---------- */
+.vc-card {
+  margin: 8px 0 14px;
+  perspective: 1200px;
+  outline: none;
+  cursor: pointer;
+}
+.vc-card:focus-visible .vc-inner {
+  outline: 2px solid var(--ar);
+  outline-offset: 4px;
+}
+.vc-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.vc-card.flipped .vc-inner {
+  transform: rotateY(180deg);
+}
+.vc-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  grid-area: 1 / 1;
+  gap: 10px;
+  min-height: 340px;
+  padding: 22px 16px;
+  border: 1px solid var(--ar);
+  border-radius: 18px;
+  background: var(--surface-2);
+  text-align: center;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.vc-back {
+  transform: rotateY(180deg);
+  pointer-events: none;
+}
+.vc-card.flipped .vc-front {
+  pointer-events: none;
+}
+.vc-card.flipped .vc-back {
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vc-inner {
+    transition: none;
+  }
+}
+
+.vc-ar {
+  display: block;
+  font-size: 56px;
+  line-height: 1.6;
+}
+.vc-ar.sm {
+  font-size: 36px;
+  line-height: 1.4;
+}
+.vc-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.vc-diff {
+  padding: 3px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.vc-diff.d1 { color: var(--good); border-color: var(--good); }
+.vc-diff.d2 { color: var(--ar); border-color: var(--ar); }
+.vc-diff.d3 { color: var(--bad); border-color: var(--bad); }
+
+.vc-mean {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.vc-example {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.vc-ex-ar {
+  display: block;
+  font-size: 22px;
+  color: var(--ink);
+}
+
+/* ---------- Recall / explain ---------- */
+.ar-selfgrade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ar-explain-ex {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Goals / result / toast ---------- */
+.vc-goal {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.vc-goal .ar-bar {
+  margin: 6px 0 4px;
+}
+.vc-goal.done b {
+  color: var(--good);
+}
+.vc-score {
+  margin: 8px 0 2px;
+  font-family: var(--mono);
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--ar);
+}
+.vc-toast {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(92vw, 420px);
+  padding: 12px 16px;
+  border: 1px solid var(--good);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  font-size: 13px;
+  transform: translateX(-50%);
+  cursor: pointer;
+  animation: vc-in 0.25s ease;
+}
+.vc-toast b {
+  color: var(--good);
+}
+@keyframes vc-in {
+  from { opacity: 0; transform: translate(-50%, -10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}

@@ -1,10 +1,15 @@
 import { LEVELS, worldDone, totalStars } from "./data";
 import { touchStreak, currentStreak, todayKey } from "./useProgress";
+import {
+  VOCAB_GOALS, dailyView, ensureDaily, learnedCount, masteredCount, vocabStreak,
+} from "./vocabEngine";
 
 export const XP_PER_CORRECT = 10;
 export const PERFECT_BONUS = 20;
 export const WORLD_BONUS = { xp: 50, coins: 25 };
 export const DAILY_BONUS = { xp: 30, coins: 15 };
+export const XP_PER_VOCAB_CORRECT = 5;
+export const VOCAB_SESSION_COINS = 5; // 5+ sawal aur 80%+ accuracy pe
 
 // 0 galti = 3 stars, 1 galti = 2, 2 galti = 1 (3 galti = dil khatam = fail)
 export const starsFor = (mistakes) => (mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1);
@@ -76,6 +81,55 @@ export function recordAttempt(p, { correct, mistakes }) {
   };
 }
 
+// ---------- Vocabulary rewards ----------
+// Vocabulary session khatam hone pe XP/coins (SR progress har jawab pe pehle hi save ho chuki hoti hai)
+export function applyVocabSession(p, { correct, total }) {
+  const xp = correct * XP_PER_VOCAB_CORRECT;
+  const coins = total >= 5 && correct / total >= 0.8 ? VOCAB_SESSION_COINS : 0;
+  let next = touchStreak(p);
+  next = {
+    ...next,
+    xp: next.xp + xp,
+    coins: next.coins + coins,
+    vocab: {
+      ...next.vocab,
+      stats: { ...next.vocab.stats, sessions: next.vocab.stats.sessions + 1 },
+    },
+  };
+  return { next, reward: { xp, coins } };
+}
+
+// Jo daily goals poore ho chuke hain par reward nahi mila
+export function pendingVocabGoals(p) {
+  const d = dailyView(p.vocab);
+  return VOCAB_GOALS.filter((g) => d[g.key] >= g.target && !d.claimed[g.id]);
+}
+
+// Poore hue goals ka reward (dobara chalane pe kuch nahi badalta)
+export function applyVocabGoals(p) {
+  const goals = pendingVocabGoals(p);
+  if (!goals.length) return { next: p, goals: [], unlocked: [] };
+
+  const v = ensureDaily(p.vocab);
+  const claimed = { ...v.daily.claimed };
+  let xp = 0;
+  let coins = 0;
+  goals.forEach((g) => {
+    xp += g.xp;
+    coins += g.coins;
+    claimed[g.id] = true;
+  });
+
+  const next = {
+    ...p,
+    xp: p.xp + xp,
+    coins: p.coins + coins,
+    vocab: { ...v, daily: { ...v.daily, claimed } },
+  };
+  const g = grantAchievements(next);
+  return { next: g.next, goals, unlocked: g.unlocked };
+}
+
 // ---------- Badges ----------
 export const ACHIEVEMENTS = [
   { id: "first_steps", title: "First Steps", desc: "Level 1 complete karo", icon: "Sparkles", test: (p) => (p.levels[1]?.stars || 0) > 0 },
@@ -89,6 +143,12 @@ export const ACHIEVEMENTS = [
   { id: "streak_7", title: "Week Warrior", desc: "7 din ka streak", icon: "Flame", test: (p) => currentStreak(p) >= 7 },
   { id: "daily_1", title: "Daily Hero", desc: "Daily challenge complete karo", icon: "Trophy", test: (p) => p.stats.daily >= 1 },
   { id: "collector", title: "Style Collector", desc: "Ek theme khareedo", icon: "Coins", test: (p) => p.ownedThemes.length >= 2 },
+  // Vocabulary
+  { id: "words_10", title: "Word Starter", desc: "10 Arabic alfaaz seekho", icon: "BookOpen", test: (p) => learnedCount(p.vocab) >= 10 },
+  { id: "words_50", title: "Word Collector", desc: "50 alfaaz seekho", icon: "Layers", test: (p) => learnedCount(p.vocab) >= 50 },
+  { id: "words_master", title: "Memory Master", desc: "10 alfaaz master karo", icon: "Trophy", test: (p) => masteredCount(p.vocab) >= 10 },
+  { id: "vocab_streak", title: "Vocabulary Streak", desc: "3 din lagatar vocabulary practice", icon: "Flame", test: (p) => vocabStreak(p.vocab) >= 3 },
+  { id: "vocab_goals", title: "Goal Getter", desc: "Ek din mein 3 vocabulary goals poore karo", icon: "Target", test: (p) => Object.keys(dailyView(p.vocab).claimed).length >= 3 },
 ];
 
 export function grantAchievements(p) {

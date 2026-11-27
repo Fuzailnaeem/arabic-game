@@ -1,0 +1,203 @@
+// Naya lafz add karna: kisi category ki words list mein bas ek line add karo.
+// Format: [slug, arabic, transliteration, english, urdu, example (arabic), example (english), difficulty 1-3]
+// slug category ke andar unique hona chahiye (id = "category-slug"). Slug kabhi badalna mat, progress isi se juda hai.
+
+export const VOCAB_CATEGORIES = [
+  {
+    id: "everyday",
+    name: "Everyday Words",
+    glyph: "اِسْم",
+    color: "#fbbf24",
+    words: [
+      ["name", "اِسْمٌ", "ism", "Name", "نام", "مَا اسْمُكَ؟", "What is your name?", 1],
+      ["friend", "صَدِيقٌ", "sadeeq", "Friend", "دوست", "هٰذَا صَدِيقِي.", "This is my friend.", 1],
+      ["work", "عَمَلٌ", "amal", "Work / job", "کام / ملازمت", "أَذْهَبُ إِلَى الْعَمَلِ.", "I go to work.", 1],
+      ["money", "مَالٌ", "maal", "Money", "پیسہ", "لَيْسَ عِنْدِي مَالٌ.", "I do not have money.", 2],
+      ["question", "سُؤَالٌ", "su'aal", "Question", "سوال", "عِنْدِي سُؤَالٌ.", "I have a question.", 2],
+      ["answer", "جَوَابٌ", "jawaab", "Answer", "جواب", "هٰذَا هُوَ الْجَوَابُ.", "This is the answer.", 2],
+      ["help", "مُسَاعَدَةٌ", "musaa'ada", "Help", "مدد", "أَحْتَاجُ إِلَى مُسَاعَدَةٍ.", "I need help.", 3],
+    ],
+  },
+  {
+    id: "greetings",
+    name: "Greetings & Conversations",
+    glyph: "سَلَام",
+    color: "#38bdf8",
+    words: [
+      ["hello", "مَرْحَبًا", "marhaban", "Hello", "ہیلو / خوش آمدید", "مَرْحَبًا يَا أَحْمَدُ!", "Hello, Ahmad!", 1],
+      ["thanks", "شُكْرًا", "shukran", "Thank you", "شکریہ", "شُكْرًا جَزِيلًا.", "Thank you very much.", 1],
+      ["welcome", "عَفْوًا", "afwan", "You're welcome / Excuse me", "کوئی بات نہیں / معاف کیجیے", "عَفْوًا، أَيْنَ الْمَطْعَمُ؟", "Excuse me, where is the restaurant?", 1],
+      ["goodbye", "مَعَ السَّلَامَةِ", "ma'a as-salaama", "Goodbye", "خدا حافظ", "مَعَ السَّلَامَةِ، إِلَى اللِّقَاءِ.", "Goodbye, see you later.", 2],
+      ["please", "تَفَضَّلْ", "tafaddal", "Please / Go ahead", "تشریف لائیے / لیجیے", "تَفَضَّلْ، اِجْلِسْ مِنْ فَضْلِكَ.", "Please, have a seat.", 2],
+      ["yes", "نَعَمْ", "na'am", "Yes", "جی ہاں", "نَعَمْ، أَنَا بِخَيْرٍ.", "Yes, I am fine.", 1],
+      ["no", "لَا", "laa", "No", "نہیں", "لَا، شُكْرًا.", "No, thank you.", 1],
+    ],
+  },
+  {
+    id: "family",
+    name: "Family & Relationships",
+    glyph: "أُمّ",
+    color: "#fb7185",
+    words: [
+      ["father", "أَبٌ", "ab", "Father", "والد (ابو)", "أَبِي طَبِيبٌ.", "My father is a doctor.", 1],
+      ["mother", "أُمٌّ", "umm", "Mother", "والدہ (ماں)", "أُمِّي تَطْبُخُ.", "My mother is cooking.", 1],
+      ["brother", "أَخٌ", "akh", "Brother", "بھائی", "أَخِي طَالِبٌ.", "My brother is a student.", 1],
+      ["sister", "أُخْتٌ", "ukht", "Sister", "بہن", "أُخْتِي صَغِيرَةٌ.", "My sister is little.", 1],
+      ["son", "اِبْنٌ", "ibn", "Son", "بیٹا", "اِبْنِي يَلْعَبُ.", "My son is playing.", 2],
+      ["daughter", "بِنْتٌ", "bint", "Daughter / girl", "بیٹی", "بِنْتِي تَقْرَأُ.", "My daughter is reading.", 2],
+      ["grandfather", "جَدٌّ", "jadd", "Grandfather", "دادا / نانا", "جَدِّي كَبِيرٌ فِي السِّنِّ.", "My grandfather is old.", 2],
+    ],
+  },
+  {
+    id: "food",
+    name: "Food & Drinks",
+    glyph: "خُبْز",
+    color: "#fb923c",
+    words: [
+      ["water", "مَاءٌ", "maa'", "Water", "پانی", "أُرِيدُ مَاءً.", "I want water.", 1],
+      ["bread", "خُبْزٌ", "khubz", "Bread", "روٹی", "الْخُبْزُ طَازَجٌ.", "The bread is fresh.", 1],
+      ["milk", "لَبَنٌ", "laban", "Milk", "دودھ", "أَشْرَبُ اللَّبَنَ.", "I drink milk.", 1],
+      ["dates", "تَمْرٌ", "tamr", "Dates (fruit)", "کھجور", "أُحِبُّ التَّمْرَ.", "I love dates.", 2],
+      ["tea", "شَايٌ", "shaay", "Tea", "چائے", "هَلْ تُرِيدُ شَايًا؟", "Do you want tea?", 1],
+      ["coffee", "قَهْوَةٌ", "qahwa", "Coffee", "کافی", "الْقَهْوَةُ سَاخِنَةٌ.", "The coffee is hot.", 2],
+      ["apple", "تُفَّاحٌ", "tuffaah", "Apple", "سیب", "التُّفَّاحُ لَذِيذٌ.", "The apple is delicious.", 2],
+    ],
+  },
+  {
+    id: "animals",
+    name: "Animals",
+    glyph: "أَسَد",
+    color: "#34d399",
+    words: [
+      ["cat", "قِطَّةٌ", "qitta", "Cat", "بلی", "الْقِطَّةُ صَغِيرَةٌ.", "The cat is small.", 1],
+      ["dog", "كَلْبٌ", "kalb", "Dog", "کتا", "الْكَلْبُ يَجْرِي.", "The dog is running.", 1],
+      ["horse", "حِصَانٌ", "hisaan", "Horse", "گھوڑا", "الْحِصَانُ سَرِيعٌ.", "The horse is fast.", 2],
+      ["camel", "جَمَلٌ", "jamal", "Camel", "اونٹ", "الْجَمَلُ فِي الصَّحْرَاءِ.", "The camel is in the desert.", 1],
+      ["bird", "طَائِرٌ", "taa'ir", "Bird", "پرندہ", "الطَّائِرُ يَطِيرُ.", "The bird is flying.", 2],
+      ["fish", "سَمَكَةٌ", "samaka", "Fish", "مچھلی", "السَّمَكَةُ فِي الْمَاءِ.", "The fish is in the water.", 2],
+      ["lion", "أَسَدٌ", "asad", "Lion", "شیر", "الْأَسَدُ قَوِيٌّ.", "The lion is strong.", 1],
+    ],
+  },
+  {
+    id: "colors",
+    name: "Colors",
+    glyph: "لَوْن",
+    color: "#a3e635",
+    words: [
+      ["red", "أَحْمَرُ", "ahmar", "Red", "سرخ / لال", "التُّفَّاحُ أَحْمَرُ.", "The apple is red.", 1],
+      ["blue", "أَزْرَقُ", "azraq", "Blue", "نیلا", "الْبَحْرُ أَزْرَقُ.", "The sea is blue.", 1],
+      ["green", "أَخْضَرُ", "akhdar", "Green", "سبز / ہرا", "الْعُشْبُ أَخْضَرُ.", "The grass is green.", 1],
+      ["yellow", "أَصْفَرُ", "asfar", "Yellow", "پیلا", "الْمَوْزُ أَصْفَرُ.", "The banana is yellow.", 1],
+      ["white", "أَبْيَضُ", "abyad", "White", "سفید", "الثَّلْجُ أَبْيَضُ.", "The snow is white.", 1],
+      ["black", "أَسْوَدُ", "aswad", "Black", "کالا", "الْغُرَابُ أَسْوَدُ.", "The crow is black.", 1],
+    ],
+  },
+  {
+    id: "numbers",
+    name: "Numbers",
+    glyph: "١٢٣",
+    color: "#22d3ee",
+    words: [
+      ["one", "وَاحِدٌ", "waahid", "One", "ایک", "عِنْدِي كِتَابٌ وَاحِدٌ.", "I have one book.", 1],
+      ["two", "اِثْنَانِ", "ithnaan", "Two", "دو", "عِنْدِي أَخَوَانِ اثْنَانِ.", "I have two brothers.", 1],
+      ["three", "ثَلَاثَةٌ", "thalaatha", "Three", "تین", "عِنْدِي ثَلَاثَةُ كُتُبٍ.", "I have three books.", 2],
+      ["four", "أَرْبَعَةٌ", "arba'a", "Four", "چار", "فِي الْبَيْتِ أَرْبَعَةُ أَشْخَاصٍ.", "There are four people in the house.", 2],
+      ["five", "خَمْسَةٌ", "khamsa", "Five", "پانچ", "عِنْدِي خَمْسَةُ أَصْدِقَاءَ.", "I have five friends.", 2],
+      ["ten", "عَشَرَةٌ", "ashara", "Ten", "دس", "عِنْدِي عَشَرَةُ أَقْلَامٍ.", "I have ten pens.", 2],
+    ],
+  },
+  {
+    id: "places",
+    name: "Places & Locations",
+    glyph: "بَيْت",
+    color: "#f87171",
+    words: [
+      ["house", "بَيْتٌ", "bayt", "House", "گھر", "بَيْتِي كَبِيرٌ.", "My house is big.", 1],
+      ["school", "مَدْرَسَةٌ", "madrasa", "School", "اسکول / مدرسہ", "أَذْهَبُ إِلَى الْمَدْرَسَةِ.", "I go to school.", 1],
+      ["market", "سُوقٌ", "suuq", "Market", "بازار", "نَذْهَبُ إِلَى السُّوقِ.", "We go to the market.", 1],
+      ["mosque", "مَسْجِدٌ", "masjid", "Mosque", "مسجد", "الْمَسْجِدُ قَرِيبٌ.", "The mosque is near.", 1],
+      ["airport", "مَطَارٌ", "mataar", "Airport", "ہوائی اڈہ", "الْمَطَارُ بَعِيدٌ.", "The airport is far.", 2],
+      ["hospital", "مُسْتَشْفًى", "mustashfa", "Hospital", "ہسپتال", "الْمُسْتَشْفَى فِي الْمَدِينَةِ.", "The hospital is in the city.", 3],
+      ["restaurant", "مَطْعَمٌ", "mat'am", "Restaurant", "ریستوران", "هٰذَا مَطْعَمٌ جَيِّدٌ.", "This is a good restaurant.", 2],
+    ],
+  },
+  {
+    id: "time",
+    name: "Time & Days",
+    glyph: "يَوْم",
+    color: "#facc15",
+    words: [
+      ["day", "يَوْمٌ", "yawm", "Day", "دن", "هٰذَا يَوْمٌ جَمِيلٌ.", "This is a beautiful day.", 1],
+      ["morning", "صَبَاحٌ", "sabaah", "Morning", "صبح", "أَسْتَيْقِظُ فِي الصَّبَاحِ.", "I wake up in the morning.", 1],
+      ["evening", "مَسَاءٌ", "masaa'", "Evening", "شام", "نَلْتَقِي فِي الْمَسَاءِ.", "We meet in the evening.", 2],
+      ["week", "أُسْبُوعٌ", "usbuu'", "Week", "ہفتہ", "الْأُسْبُوعُ سَبْعَةُ أَيَّامٍ.", "The week is seven days.", 3],
+      ["month", "شَهْرٌ", "shahr", "Month", "مہینہ", "رَمَضَانُ شَهْرٌ مُبَارَكٌ.", "Ramadan is a blessed month.", 2],
+      ["today", "الْيَوْمَ", "al-yawm", "Today", "آج", "الْيَوْمَ أَنَا فِي الْبَيْتِ.", "Today I am at home.", 1],
+      ["tomorrow", "غَدًا", "ghadan", "Tomorrow", "کل (آنے والا)", "أَرَاكَ غَدًا.", "I will see you tomorrow.", 2],
+    ],
+  },
+  {
+    id: "emotions",
+    name: "Emotions & Feelings",
+    glyph: "قَلْب",
+    color: "#2dd4bf",
+    words: [
+      ["happy", "سَعِيدٌ", "sa'eed", "Happy", "خوش", "أَنَا سَعِيدٌ الْيَوْمَ.", "I am happy today.", 1],
+      ["sad", "حَزِينٌ", "hazeen", "Sad", "اداس", "هُوَ حَزِينٌ.", "He is sad.", 1],
+      ["angry", "غَاضِبٌ", "ghaadib", "Angry", "ناراض", "أَخِي غَاضِبٌ.", "My brother is angry.", 2],
+      ["afraid", "خَائِفٌ", "khaa'if", "Afraid", "ڈرا ہوا", "الطِّفْلُ خَائِفٌ.", "The child is afraid.", 2],
+      ["tired", "مُتْعَبٌ", "mut'ab", "Tired", "تھکا ہوا", "أَنَا مُتْعَبٌ بَعْدَ الْعَمَلِ.", "I am tired after work.", 2],
+      ["hungry", "جَائِعٌ", "jaa'i'", "Hungry", "بھوکا", "أَنَا جَائِعٌ.", "I am hungry.", 1],
+      ["love", "أُحِبُّ", "uhibbu", "I love / I like", "میں پسند / محبت کرتا ہوں", "أُحِبُّ عَائِلَتِي.", "I love my family.", 2],
+    ],
+  },
+  {
+    id: "verbs",
+    name: "Common Verbs",
+    glyph: "فِعْل",
+    color: "#f472b6",
+    words: [
+      ["go", "يَذْهَبُ", "yadhhab", "He goes", "وہ جاتا ہے", "هُوَ يَذْهَبُ إِلَى الْمَدْرَسَةِ.", "He goes to school.", 2],
+      ["eat", "يَأْكُلُ", "ya'kul", "He eats", "وہ کھاتا ہے", "هُوَ يَأْكُلُ الْخُبْزَ.", "He eats bread.", 2],
+      ["drink", "يَشْرَبُ", "yashrab", "He drinks", "وہ پیتا ہے", "هُوَ يَشْرَبُ الْمَاءَ.", "He drinks water.", 2],
+      ["read", "يَقْرَأُ", "yaqra'", "He reads", "وہ پڑھتا ہے", "هُوَ يَقْرَأُ كِتَابًا.", "He reads a book.", 2],
+      ["write", "يَكْتُبُ", "yaktub", "He writes", "وہ لکھتا ہے", "هُوَ يَكْتُبُ رِسَالَةً.", "He writes a letter.", 2],
+      ["sleep", "يَنَامُ", "yanaam", "He sleeps", "وہ سوتا ہے", "الطِّفْلُ يَنَامُ.", "The child sleeps.", 2],
+      ["work", "يَعْمَلُ", "ya'mal", "He works", "وہ کام کرتا ہے", "أَبِي يَعْمَلُ فِي الْمُسْتَشْفَى.", "My father works at the hospital.", 2],
+      ["speak", "يَتَكَلَّمُ", "yatakallam", "He speaks", "وہ بولتا ہے", "هُوَ يَتَكَلَّمُ الْعَرَبِيَّةَ.", "He speaks Arabic.", 3],
+    ],
+  },
+  {
+    id: "objects",
+    name: "Objects & Daily Life",
+    glyph: "كِتَاب",
+    color: "#94a3b8",
+    words: [
+      ["book", "كِتَابٌ", "kitaab", "Book", "کتاب", "الْكِتَابُ عَلَى الطَّاوِلَةِ.", "The book is on the table.", 1],
+      ["pen", "قَلَمٌ", "qalam", "Pen", "قلم", "أَكْتُبُ بِالْقَلَمِ.", "I write with a pen.", 1],
+      ["table", "طَاوِلَةٌ", "taawila", "Table", "میز", "الطَّاوِلَةُ كَبِيرَةٌ.", "The table is big.", 2],
+      ["chair", "كُرْسِيٌّ", "kursiyy", "Chair", "کرسی", "اِجْلِسْ عَلَى الْكُرْسِيِّ.", "Sit on the chair.", 2],
+      ["door", "بَابٌ", "baab", "Door", "دروازہ", "أَفْتَحُ الْبَابَ.", "I open the door.", 1],
+      ["phone", "هَاتِفٌ", "haatif", "Phone", "فون", "هَاتِفِي جَدِيدٌ.", "My phone is new.", 2],
+      ["key", "مِفْتَاحٌ", "miftaah", "Key", "چابی", "أَيْنَ الْمِفْتَاحُ؟", "Where is the key?", 2],
+    ],
+  },
+];
+
+export const WORDS = VOCAB_CATEGORIES.flatMap((c) =>
+  c.words.map(([slug, ar, tr, en, ur, exAr, exEn, diff]) => ({
+    id: `${c.id}-${slug}`,
+    cat: c.id,
+    ar,
+    tr,
+    en,
+    ur,
+    exAr,
+    exEn,
+    diff,
+  }))
+);
+
+export const WORD_BY_ID = Object.fromEntries(WORDS.map((w) => [w.id, w]));
+export const catWords = (catId) => WORDS.filter((w) => w.cat === catId);
+export const DIFF_LABEL = { 1: "Easy", 2: "Medium", 3: "Hard" };

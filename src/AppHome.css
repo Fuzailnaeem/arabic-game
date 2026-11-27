@@ -1,0 +1,544 @@
+/* Home screen styling - scoped to .home-shell so the Arabic game UI is unaffected. */
+.home-shell {
+  --home-bg: #090b10;
+  --home-panel: rgba(19, 22, 30, 0.88);
+  --home-panel-soft: #171b25;
+  --home-border: rgba(255, 255, 255, 0.09);
+  --home-text: #f7f8fc;
+  --home-muted: #9ba4b5;
+  --home-accent: #f5b928;
+  --home-green: #35d6a0;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow: hidden;
+  padding: 24px clamp(18px, 5vw, 72px) 30px;
+  color: var(--home-text);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(50, 75, 130, 0.17), transparent 48%),
+    var(--home-bg);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.home-shell.light {
+  --home-bg: #f3f5fa;
+  --home-panel: rgba(255, 255, 255, 0.9);
+  --home-panel-soft: #f4f6fb;
+  --home-border: rgba(24, 34, 55, 0.11);
+  --home-text: #171c2a;
+  --home-muted: #687286;
+  --home-accent: #e5a900;
+  --home-green: #12a979;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(79, 113, 190, 0.13), transparent 48%),
+    var(--home-bg);
+}
+
+.home-glow {
+  position: absolute;
+  z-index: -1;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  filter: blur(95px);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.home-glow-one {
+  top: 160px;
+  left: -210px;
+  background: #26c99b;
+}
+
+.home-glow-two {
+  top: 330px;
+  right: -220px;
+  background: #5578ff;
+}
+
+.home-header {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.home-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--home-text);
+  text-decoration: none;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+}
+
+.home-brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  transform: rotate(-5deg);
+}
+
+.home-brand-mark i {
+  display: block;
+  border-radius: 5px;
+  background: #ff6484;
+}
+
+.home-brand-mark i:nth-child(2) { background: #37c7ef; }
+.home-brand-mark i:nth-child(3) { background: #ffbf36; }
+.home-brand-mark i:nth-child(4) { background: #35d6a0; }
+
+.home-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.offline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--home-border);
+  border-radius: 999px;
+  background: var(--home-panel);
+  color: var(--home-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--home-green);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--home-green), transparent 35%);
+}
+
+.theme-toggle {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--home-border);
+  border-radius: 14px;
+  background: var(--home-panel);
+  color: var(--home-text);
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.theme-toggle:hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 185, 40, 0.55);
+}
+
+.theme-toggle svg,
+.welcome-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-main {
+  width: min(100%, 760px);
+  margin: clamp(34px, 7vh, 70px) auto 0;
+}
+
+.welcome-card {
+  position: relative;
+  padding: clamp(25px, 5vw, 48px);
+  overflow: hidden;
+  border: 1px solid var(--home-border);
+  border-radius: 27px;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,0.035), transparent 46%),
+    var(--home-panel);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.22), inset 0 1px rgba(255,255,255,0.035);
+  backdrop-filter: blur(18px);
+}
+
+.welcome-card::after {
+  content: "";
+  position: absolute;
+  top: -100px;
+  right: -85px;
+  width: 250px;
+  height: 250px;
+  border: 1px solid rgba(53, 214, 160, 0.1);
+  border-radius: 50%;
+  box-shadow: 0 0 0 28px rgba(53, 214, 160, 0.025), 0 0 0 58px rgba(53, 214, 160, 0.018);
+  pointer-events: none;
+}
+
+.welcome-topline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--home-muted);
+}
+
+.welcome-icon {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(53, 214, 160, 0.12);
+  color: var(--home-green);
+}
+
+.welcome-kicker,
+.section-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.65px;
+}
+
+.welcome-card h1 {
+  max-width: 570px;
+  margin: 23px 0 12px;
+  color: var(--home-text);
+  font-size: clamp(31px, 5.2vw, 47px);
+  line-height: 1.12;
+  letter-spacing: -2px;
+  font-weight: 850;
+}
+
+.welcome-card h1 span {
+  color: var(--home-green);
+}
+
+.welcome-description {
+  max-width: 520px;
+  margin: 0;
+  color: var(--home-muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.player-section {
+  margin-top: 29px;
+}
+
+.player-section label {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--home-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.player-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  max-width: 390px;
+  height: 51px;
+  padding: 0 13px;
+  border: 1px solid var(--home-border);
+  border-radius: 14px;
+  background: var(--home-panel-soft);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.player-input-wrap:focus-within {
+  border-color: rgba(53, 214, 160, 0.7);
+  box-shadow: 0 0 0 3px rgba(53, 214, 160, 0.1);
+}
+
+.player-avatar {
+  flex: 0 0 29px;
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(53, 214, 160, 0.15);
+  color: var(--home-green);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.player-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--home-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.player-input-wrap input::placeholder {
+  color: var(--home-muted);
+}
+
+.edit-hint {
+  color: var(--home-muted);
+  font-size: 17px;
+}
+
+.games-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 38px 0 15px;
+}
+
+.section-eyebrow {
+  color: var(--home-green);
+  font-size: 9px;
+}
+
+.games-heading h2 {
+  margin: 6px 0 0;
+  color: var(--home-text);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.game-count {
+  padding: 7px 10px;
+  border: 1px solid var(--home-border);
+  border-radius: 8px;
+  color: var(--home-muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.arabic-game-card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 18px;
+  border: 1px solid var(--home-border);
+  border-radius: 19px;
+  background: linear-gradient(110deg, rgba(53, 214, 160, 0.075), transparent 72%), var(--home-panel-soft);
+  color: var(--home-text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.arabic-game-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(53, 214, 160, 0.48);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.14);
+}
+
+.arabic-game-icon {
+  flex: 0 0 65px;
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #43e0ae, #20b98b);
+  color: #062d24;
+  font-family: "Noto Naskh Arabic", "Amiri", serif;
+  font-size: 36px;
+  font-weight: 800;
+  box-shadow: 0 9px 25px rgba(35, 199, 148, 0.18);
+}
+
+.arabic-game-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arabic-game-title {
+  color: var(--home-text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.arabic-game-description {
+  color: var(--home-muted);
+  font-size: 12px;
+}
+
+.arabic-game-description b {
+  padding: 0 3px;
+  color: var(--home-green);
+}
+
+.game-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  color: var(--home-green);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+.game-tag span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--home-green);
+}
+
+.play-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: var(--home-accent);
+  color: #211805;
+  font-size: 12px;
+  font-weight: 850;
+  box-shadow: 0 7px 20px rgba(245, 185, 40, 0.14);
+  transition: gap 180ms ease, transform 180ms ease;
+}
+
+.arabic-game-card:hover .play-button {
+  gap: 17px;
+}
+
+.play-button span {
+  font-size: 17px;
+  line-height: 10px;
+}
+
+.welcome-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  color: var(--home-muted);
+  font-size: 10px;
+}
+
+.welcome-footer > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.footer-check {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(53, 214, 160, 0.13);
+  color: var(--home-green);
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.home-footnote {
+  margin: 20px 0 0;
+  color: var(--home-muted);
+  text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.home-footnote span {
+  padding-left: 5px;
+  color: var(--home-green);
+}
+
+@media (max-width: 560px) {
+  .home-shell {
+    padding: 17px 14px 24px;
+  }
+
+  .home-brand {
+    gap: 9px;
+    font-size: 18px;
+  }
+
+  .home-brand-mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .offline-pill {
+    min-height: 39px;
+    padding: 0 11px;
+    font-size: 11px;
+  }
+
+  .theme-toggle {
+    width: 39px;
+    height: 39px;
+    border-radius: 12px;
+  }
+
+  .home-main {
+    margin-top: 34px;
+  }
+
+  .welcome-card {
+    padding: 24px 18px;
+    border-radius: 22px;
+  }
+
+  .welcome-card h1 {
+    letter-spacing: -1.3px;
+  }
+
+  .arabic-game-card {
+    flex-wrap: wrap;
+    gap: 13px;
+    padding: 14px;
+  }
+
+  .arabic-game-icon {
+    flex-basis: 54px;
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    font-size: 31px;
+  }
+
+  .arabic-game-title {
+    font-size: 14px;
+  }
+
+  .arabic-game-description {
+    font-size: 10px;
+  }
+
+  .play-button {
+    width: 100%;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .welcome-footer {
+    font-size: 9px;
+  }
+}

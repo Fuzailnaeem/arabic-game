@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Heart, X } from "lucide-react";
 import { Ar, Ur, AudioButton } from "./ui";
 import { speak } from "./speech";
@@ -14,6 +14,12 @@ function Explain({ item }) {
       <div className="ar-tr">{item.tr}</div>
       <div>{item.en}</div>
       <Ur>{item.ur}</Ur>
+      {item.exAr && (
+        <div className="ar-explain-ex">
+          <Ar>{item.exAr}</Ar>
+          <div>{item.exEn}</div>
+        </div>
+      )}
     </div>
   );
 }
@@ -24,9 +30,7 @@ function McqQ({ q, locked, onResolve }) {
 
   useEffect(() => {
     if (!q.autoPlay) return undefined;
-    // Fallback to promptTr or audio if voice is missing
-    const textToSpeak = q.promptTr || q.audio; 
-    const t = setTimeout(() => speak(textToSpeak), 300);
+    const t = setTimeout(() => speak(q.audio), 300);
     return () => clearTimeout(t);
   }, [q]);
 
@@ -36,9 +40,8 @@ function McqQ({ q, locked, onResolve }) {
 
       {q.autoPlay && (
         <div className="ar-listen">
-          {/* Added tr={q.promptTr} for fallback */}
-          <AudioButton text={q.audio} tr={q.promptTr} label="Suno" />
-          <AudioButton text={q.audio} tr={q.promptTr} slow label="Slow" />
+          <AudioButton text={q.audio} label="Suno" />
+          <AudioButton text={q.audio} slow label="Slow" />
         </div>
       )}
 
@@ -49,8 +52,7 @@ function McqQ({ q, locked, onResolve }) {
           {q.promptText && <div className="ar-en-big">{q.promptText}</div>}
           {q.promptUr && <Ur>{q.promptUr}</Ur>}
           {q.promptSub && <div className="ar-sub">{q.promptSub}</div>}
-          {/* Added tr={q.promptTr} for fallback */}
-          {q.audio && !q.autoPlay && <AudioButton text={q.audio} tr={q.promptTr} />}
+          {q.audio && !q.autoPlay && <AudioButton text={q.audio} />}
         </div>
       )}
 
@@ -85,6 +87,7 @@ function MatchQ({ q, locked, onResolve }) {
   const [left, setLeft] = useState(null);
   const [flash, setFlash] = useState(null);
   const [slip, setSlip] = useState(false);
+  const missed = useRef(new Set()); // jin Arabic alfaaz ko galat milaya gaya
 
   const clickLeft = (id) => {
     if (locked || done.includes(id)) return;
@@ -97,9 +100,10 @@ function MatchQ({ q, locked, onResolve }) {
       const nd = [...done, id];
       setDone(nd);
       setLeft(null);
-      if (nd.length === q.pairs.length) onResolve(!slip);
+      if (nd.length === q.pairs.length) onResolve(!slip, { missed: Array.from(missed.current) });
     } else {
       setSlip(true);
+      missed.current.add(left);
       setFlash({ l: left, r: id });
       setLeft(null);
       setTimeout(() => setFlash(null), 600);
@@ -159,8 +163,7 @@ function ArrangeQ({ q, locked, onResolve }) {
       <div className="ar-promptbox">
         <div className="ar-en-big">{q.hint}</div>
         <Ur>{q.hintUr}</Ur>
-        {/* Added tr={q.hint} for fallback */}
-        <AudioButton text={q.audio} tr={q.hint} />
+        <AudioButton text={q.audio} />
       </div>
 
       <div className="ar-answerline" dir="rtl">
@@ -203,8 +206,52 @@ function ArrangeQ({ q, locked, onResolve }) {
   );
 }
 
-// ---------- Quiz (level quiz / practice / daily) ----------
-export default function Quiz({ title, questions, hearts: startHearts = 3, practice = false, onFinish, onQuit }) {
+// ---------- Recall (bina hint ke yaad karo, phir khud batao) ----------
+function RecallQ({ q, locked, onResolve }) {
+  const [shown, setShown] = useState(false);
+
+  return (
+    <>
+      <p className="ar-prompt">{q.prompt}</p>
+      <div className="ar-promptbox">
+        <Ar className="ar-big">{q.promptAr}</Ar>
+        {q.audio && <AudioButton text={q.audio} />}
+      </div>
+
+      {!shown ? (
+        <button className="ar-btn primary" onClick={() => setShown(true)}>
+          Jawab dikhao
+        </button>
+      ) : (
+        <>
+          <Explain item={q.explain} />
+          {!locked && (
+            <div className="ar-selfgrade">
+              <button className="ar-btn" onClick={() => onResolve(false)}>
+                Bhool gaya
+              </button>
+              <button className="ar-btn primary" onClick={() => onResolve(true)}>
+                Yaad tha
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+// ---------- Quiz (level quiz / practice / daily / vocabulary) ----------
+// onAnswer(question, ok, meta) har jawab pe bulaya jata hai (vocabulary revision ke liye)
+export default function Quiz({
+  title,
+  questions,
+  hearts: startHearts = 3,
+  practice = false,
+  onAnswer,
+  onFinish,
+  onQuit,
+}) {
   const [idx, setIdx] = useState(0);
   const [hearts, setHearts] = useState(practice ? Infinity : startHearts);
   const [correct, setCorrect] = useState(0);
@@ -214,7 +261,7 @@ export default function Quiz({ title, questions, hearts: startHearts = 3, practi
   const total = questions.length;
   const q = questions[idx];
 
-  const resolve = (ok) => {
+  const resolve = (ok, meta) => {
     if (feedback) return;
     setFeedback({ ok });
     if (ok) {
@@ -223,6 +270,7 @@ export default function Quiz({ title, questions, hearts: startHearts = 3, practi
       setMistakes((m) => m + 1);
       if (!practice) setHearts((h) => h - 1);
     }
+    if (onAnswer) onAnswer(q, ok, meta);
   };
 
   const next = () => {
@@ -266,16 +314,20 @@ export default function Quiz({ title, questions, hearts: startHearts = 3, practi
         {q.type === "mcq" && <McqQ key={q.id} q={q} locked={Boolean(feedback)} onResolve={resolve} />}
         {q.type === "match" && <MatchQ key={q.id} q={q} locked={Boolean(feedback)} onResolve={resolve} />}
         {q.type === "arrange" && <ArrangeQ key={q.id} q={q} locked={Boolean(feedback)} onResolve={resolve} />}
+        {q.type === "recall" && <RecallQ key={q.id} q={q} locked={Boolean(feedback)} onResolve={resolve} />}
       </div>
 
       {feedback && (
         <div className={`ar-feedback ${feedback.ok ? "good" : "bad"}`}>
           <b>{feedback.ok ? CHEERS[idx % CHEERS.length] : "Ghalat"}</b>
-          {!feedback.ok && q.explain && (
+          {!feedback.ok && q.explain && q.type !== "recall" && (
             <>
               <span className="ar-muted">Sahi jawab:</span>
               <Explain item={q.explain} />
             </>
+          )}
+          {!feedback.ok && q.type === "recall" && (
+            <span className="ar-muted">Is lafz ko jaldi dobara review mein dikhaya jayega.</span>
           )}
           {!feedback.ok && q.type === "match" && (
             <span className="ar-muted">Pehli koshish mein kuch jore ghalat the.</span>
