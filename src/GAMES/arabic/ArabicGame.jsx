@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  ArrowLeft, Home, Map as MapIcon, CalendarDays, Award, TrendingUp, User, BookOpen,
+  ArrowLeft, Home, Map as MapIcon, CalendarDays, Award, TrendingUp, User, BookOpen, Ticket,
 } from "lucide-react";
 import "./arabic.css";
 import "./vocab.css";
@@ -19,6 +19,7 @@ import {
   markMatched,
   dueIds,
 } from "./vocabEngine";
+import * as vocabData from "./vocabData";
 import { warmVoices } from "./speech";
 import Lesson from "./Lesson";
 import Quiz from "./Quiz.jsx";
@@ -37,6 +38,118 @@ const NAV = [
   { id: "profile", label: "Profile", Icon: User },
 ];
 
+// ---------- Promo codes ----------
+// skipUpTo: is level number tak ke saare levels khud complete ho jate hain.
+// World 1 = levels 1 se 10, is liye WORLD2 code se World 1 khatam ho jata hai.
+// Naya code add karna ho to yahan ek line aur likh do.
+// vocabCats: in categories ke saare alfaaz seekhe hue + master ho jate hain.
+// Yahan category ke naam / id ka koi hissa likho (chhote huroof mein).
+const PROMO_CODES = {
+  WORLD2: {
+    skipUpTo: 10,
+    label: "World 1",
+    vocabCats: ["everyday", "greeting", "family"],
+  },
+};
+
+// vocabData.js ke andar jitne bhi alfaaz hain unhein dhoondta hai
+// (chahe woh seedhi list mein hon ya category ke andar `words` mein).
+function collectVocab() {
+  const out = new Map();
+  const catOf = (w) =>
+    String(w.cat ?? w.category ?? w.categoryId ?? w.catId ?? "").toLowerCase();
+  const add = (w, key) => {
+    if (!w || typeof w !== "object" || w.id == null) return;
+    const k = key || catOf(w);
+    if (k) out.set(String(w.id), { id: w.id, key: k });
+  };
+  Object.values(vocabData).forEach((v) => {
+    if (!Array.isArray(v)) return;
+    v.forEach((item) => {
+      if (item && Array.isArray(item.words)) {
+        const key = [item.id, item.title, item.name, item.label]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        item.words.forEach((w) => add(w, key));
+      } else {
+        add(item);
+      }
+    });
+  });
+  return [...out.values()];
+}
+
+function PromoBox({ onApply, message }) {
+  const [code, setCode] = useState("");
+  const submit = () => {
+    if (!code.trim()) return;
+    onApply(code);
+    setCode("");
+  };
+  return (
+    <div
+      style={{
+        margin: "12px auto",
+        maxWidth: 560,
+        padding: "12px 14px",
+        borderRadius: 14,
+        border: "1px dashed var(--ar)",
+        background: "rgba(255,255,255,0.04)",
+      }}
+    >
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <Ticket size={18} />
+        <input
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && submit()}
+          placeholder="Promo code likho"
+          autoCapitalize="characters"
+          spellCheck={false}
+          style={{
+            flex: 1,
+            minWidth: 140,
+            padding: "9px 12px",
+            borderRadius: 10,
+            border: "1px solid rgba(255,255,255,0.18)",
+            background: "rgba(0,0,0,0.25)",
+            color: "inherit",
+            fontSize: 14,
+            letterSpacing: 1,
+            textTransform: "uppercase",
+          }}
+        />
+        <button
+          onClick={submit}
+          style={{
+            padding: "9px 16px",
+            borderRadius: 10,
+            border: "none",
+            background: "var(--ar)",
+            color: "var(--ar-ink)",
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+        >
+          Apply
+        </button>
+      </div>
+      {message && (
+        <div
+          style={{
+            marginTop: 8,
+            fontSize: 13,
+            color: message.ok ? "#4ade80" : "#f87171",
+          }}
+        >
+          {message.text}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ArabicGame({ storageKey, playerName, onExit }) {
   const { progress, setProgress, reset } = useProgress(storageKey);
   const [screen, setScreen] = useState(progress.started ? "dashboard" : "welcome");
@@ -46,6 +159,7 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
   const [vocabSession, setVocabSession] = useState(null); // { mode, cat, kind, title, words|questions, review, known }
   const [vocabMsg, setVocabMsg] = useState("");
   const [toast, setToast] = useState(null);
+  const [promoMsg, setPromoMsg] = useState(null); // { ok, text }
 
   useEffect(() => {
     warmVoices();
@@ -68,6 +182,68 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
     setDailyQs(null);
     setResult(null);
     setVocabSession(null);
+  };
+
+  // ---------- Promo code ----------
+  const applyPromo = (raw) => {
+    const code = String(raw).trim().toUpperCase();
+    const promo = PROMO_CODES[code];
+
+    if (!promo) {
+      setPromoMsg({ ok: false, text: "Yeh promo code galat hai." });
+      return;
+    }
+
+    const used = progress.promosUsed || [];
+    if (used.includes(code)) {
+      setPromoMsg({ ok: false, text: "Yeh promo code pehle hi use ho chuka hai." });
+      return;
+    }
+
+    // Jo levels baaqi hain unhein ek ek kar ke pass karwao (game ka apna reward logic chalta hai)
+    let p = progress;
+    let last = null;
+    for (let i = 0; i < promo.skipUpTo; i++) {
+      const id = nextLevelFor(p);
+      if (!id || id > promo.skipUpTo || id === last) break;
+      p = applyLevelResult(p, id, { correct: 10, mistakes: [] }).next;
+      last = id;
+    }
+
+    // Vocabulary categories: alfaaz introduce karo aur sahi jawab de kar master bana do
+    let vocabCount = 0;
+    if (promo.vocabCats && promo.vocabCats.length) {
+      const words = collectVocab().filter((w) =>
+        promo.vocabCats.some((c) => w.key.includes(c))
+      );
+      if (words.length) {
+        let v = p.vocab;
+        words.forEach(({ id }) => {
+          v = introduceWord(v, id);
+          for (let i = 0; i < 6; i++) v = answerWord(v, id, true, { review: false });
+        });
+        p = { ...p, vocab: v };
+        vocabCount = words.length;
+      } else {
+        console.warn("Promo: vocabData.js mein in categories ke alfaaz nahi mile", promo.vocabCats);
+      }
+    }
+
+    const g = grantAchievements({ ...p, promosUsed: [...used, code] });
+    setProgress(g.next);
+
+    const nextId = nextLevelFor(g.next);
+    const vocabNote = vocabCount ? ` ${vocabCount} vocabulary alfaaz bhi master ho gaye.` : "";
+    setPromoMsg({
+      ok: true,
+      text:
+        (nextId && nextId > promo.skipUpTo
+          ? `${promo.label} complete! Ab World 2 (Level ${nextId}) se shuru karo.`
+          : `${promo.label} complete ho gaya!`) + vocabNote,
+    });
+    setScreen("map");
+    setFlow(null);
+    setResult(null);
   };
 
   // ---------- Levels ----------
@@ -273,16 +449,24 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
       )}
 
       {screen === "dashboard" && (
-        <Dashboard
-          progress={progress}
-          playerName={playerName}
-          onContinue={openLevel}
-          onDaily={() => go("daily")}
-          onMap={() => go("map")}
-        />
+        <>
+          <Dashboard
+            progress={progress}
+            playerName={playerName}
+            onContinue={openLevel}
+            onDaily={() => go("daily")}
+            onMap={() => go("map")}
+          />
+          <PromoBox onApply={applyPromo} message={promoMsg} />
+        </>
       )}
 
-      {screen === "map" && <WorldMap progress={progress} onStart={openLevel} />}
+      {screen === "map" && (
+        <>
+          <PromoBox onApply={applyPromo} message={promoMsg} />
+          <WorldMap progress={progress} onStart={openLevel} />
+        </>
+      )}
 
       {screen === "level" && flow && flow.phase === "lesson" && (
         <Lesson

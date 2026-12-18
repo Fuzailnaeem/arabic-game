@@ -22,7 +22,16 @@
   font-family: "Noto Naskh Arabic", "Amiri", serif;
   line-height: 1.8;
 }
+/* Name card: dark mode mein safed, light mode mein gehra */
+.ar-hello .ar-h {
+  color: #ffffff !important;
+}
 
+@media (prefers-color-scheme: light) {
+  .ar-hello .ar-h {
+    color: #111827 !important;
+  }
+}
 /* ---------- Top nav ---------- */
 .ar-top {
   display: flex;

@@ -33,34 +33,70 @@ export const emptyProgress = () => ({
   ownedThemes: ["gold"],
   stats: { correct: 0, wrong: 0, lessons: 0, perfect: 0, daily: 0 },
   vocab: emptyVocab(),
+  promosUsed: [],
 });
 
-function load(key) {
+// Saved data ko naye default structure ke saath milata hai (purana data kabhi nahi hatta)
+function normalize(saved) {
   const base = emptyProgress();
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return base;
-    const saved = JSON.parse(raw);
-    const sv = saved.vocab || {};
-    return {
-      ...base,
-      ...saved,
-      stats: { ...base.stats, ...(saved.stats || {}) },
-      vocab: {
-        ...base.vocab,
-        ...sv,
-        words: sv.words || {},
-        streak: { ...base.vocab.streak, ...(sv.streak || {}) },
-        stats: { ...base.vocab.stats, ...(sv.stats || {}) },
-        daily: {
-          ...base.vocab.daily,
-          ...(sv.daily || {}),
-          claimed: { ...((sv.daily && sv.daily.claimed) || {}) },
-        },
+  const sv = (saved && saved.vocab) || {};
+  return {
+    ...base,
+    ...saved,
+    stats: { ...base.stats, ...((saved && saved.stats) || {}) },
+    vocab: {
+      ...base.vocab,
+      ...sv,
+      words: sv.words || {},
+      streak: { ...base.vocab.streak, ...(sv.streak || {}) },
+      stats: { ...base.vocab.stats, ...(sv.stats || {}) },
+      daily: {
+        ...base.vocab.daily,
+        ...(sv.daily || {}),
+        claimed: { ...((sv.daily && sv.daily.claimed) || {}) },
       },
-    };
+    },
+  };
+}
+
+// Progress kitni "bhari hui" hai (levels + seekhe hue alfaaz)
+const richness = (p) =>
+  Object.keys((p && p.levels) || {}).length +
+  Object.keys((p && p.vocab && p.vocab.words) || {}).length;
+
+const backupKey = (k) => `${k}__backup`;
+const corruptKey = (k) => `${k}__corrupt`;
+
+// Backup sirf tab update hota hai jab naya data purane backup se kam na ho
+function backupIfRicher(key, raw, saved) {
+  try {
+    const oldRaw = localStorage.getItem(backupKey(key));
+    if (oldRaw) {
+      const old = JSON.parse(oldRaw);
+      if (richness(old) > richness(saved)) return;
+    }
+    localStorage.setItem(backupKey(key), raw);
   } catch {
-    return base;
+    /* ignore */
+  }
+}
+
+function load(key) {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(key);
+    if (!raw) return emptyProgress();
+    const saved = JSON.parse(raw);
+    backupIfRicher(key, raw, saved);
+    return normalize(saved);
+  } catch {
+    // Data kharab mila: asli text bacha lo, phir hi default do
+    try {
+      if (raw) localStorage.setItem(corruptKey(key), raw);
+    } catch {
+      /* ignore */
+    }
+    return emptyProgress();
   }
 }
 
@@ -91,5 +127,30 @@ export default function useProgress(storageKey) {
 
   const reset = () => setProgress(emptyProgress());
 
-  return { progress, setProgress, reset };
+  // Poori progress text ke roop mein (file mein save karne ke liye)
+  const exportData = () => JSON.stringify(progress);
+
+  // Text se progress wapas lao. true = kamyab, false = galat data
+  const importData = (text) => {
+    try {
+      const saved = JSON.parse(text);
+      if (!saved || typeof saved !== "object") return false;
+      setProgress(normalize(saved));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  // Automatic backup se wapas lao. true = mil gaya, false = backup nahi hai
+  const restoreBackup = () => {
+    try {
+      const raw = localStorage.getItem(backupKey(storageKey));
+      return raw ? importData(raw) : false;
+    } catch {
+      return false;
+    }
+  };
+
+  return { progress, setProgress, reset, exportData, importData, restoreBackup };
 }

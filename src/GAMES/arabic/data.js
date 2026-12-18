@@ -1,4 +1,6 @@
 import world1 from "./world1";
+import world2 from "./world2";
+import world3 from "./world3";
 
 export const WORLDS = [
   { id: 1, name: "Arabic First Steps", tagline: "Salam aur pehli baat-cheet", color: "#34d399", icon: "Sparkles" },
@@ -25,27 +27,27 @@ const TITLES = [
   "Min Fadlik – Please",
   "Na'am and La – Yes and No",
   "First Conversation Challenge",
-  // World 2
+  // World 2 (titles world2.js ke content ke mutabiq)
   "Letters 1: Alif, Baa, Taa, Thaa",
-  "Letters 2: Jeem, Haa, Khaa, Daal, Dhaal",
-  "Letters 3: Raa, Zaay, Seen, Sheen",
-  "Letters 4: Saad, Daad, Taa, Zaa",
-  "Letters 5: Ayn, Ghayn, Faa, Qaaf",
-  "Letters 6: Kaaf, Laam, Meem, Noon, Haa, Waaw, Yaa",
-  "Letter Shapes and Connecting Letters",
-  "Short Vowels: Fatha, Kasra, Damma",
-  "Sukoon, Shaddah and Reading Simple Words",
+  "Letters 2: Jeem, Haa, Khaa",
+  "Letters 3: Daal, Dhaal, Raa, Zaay",
+  "Letters 4: Seen, Sheen, Saad, Daad",
+  "Letters 5: Taa, Zaa, Ayn, Ghayn",
+  "Letters 6: Faa, Qaaf, Kaaf, Laam",
+  "Letters 7: Meem, Noon, Haa, Waaw, Yaa",
+  "Short Vowels: Fatha, Damma, Kasra",
+  "Long Vowels, Sukoon, Shaddah and Tanween",
   "Alphabet Recognition Challenge",
-  // World 3
+  // World 3 (titles world3.js ke content ke mutabiq)
   "Family Members",
-  "Numbers 1–20",
-  "Days of the Week",
-  "Months",
+  "Numbers 1–5",
+  "Numbers 6–10",
   "Colors",
   "Food and Drinks",
-  "Home and Household Objects",
-  "School and Workplace",
-  "Common Everyday Verbs",
+  "Home and Places",
+  "Your Name and Where You Are From",
+  "Time Words: Today and Tomorrow",
+  "Asking Questions: What, Where, How Much",
   "Vocabulary Mastery Challenge",
   // World 4
   "Introducing Yourself",
@@ -126,8 +128,17 @@ const TITLES = [
   "Arabic Master Certification",
 ];
 
-// Jis level ka content ban gaya wo yahan se aata hai. Nayi world file ko yahan add karna
-const CONTENT = { ...world1 };
+// Har world ki file mein levels 1 se 10 hote hain. Global level id banane ke liye offset lagta hai:
+// World 1 = 1..10, World 2 = 11..20, World 3 = 21..30, wagaira.
+// Nayi world file banao to bas ek line yahan aur add kar do (jaise ...offset(world4, 30)).
+const offset = (world, start) =>
+  Object.fromEntries(Object.entries(world).map(([k, v]) => [Number(k) + start, v]));
+
+const CONTENT = {
+  ...world1,
+  ...offset(world2, 10),
+  ...offset(world3, 20),
+};
 
 export const LEVELS = TITLES.map((title, i) => ({
   id: i + 1,
