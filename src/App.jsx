@@ -32,12 +32,12 @@ export default function App() {
     }
   });
 
-  const [activeGame, setActiveGame] = useState(null);
+  const [isLearning, setIsLearning] = useState(false);
   const [playerName, setPlayerName] = useState(() => {
     try {
-      return localStorage.getItem("offline-player-name") || "Player";
+      return localStorage.getItem("offline-player-name") || "";
     } catch {
-      return "Player";
+      return "";
     }
   });
 
@@ -59,13 +59,13 @@ export default function App() {
     }
   };
 
-  if (activeGame === "arabic") {
+  if (isLearning) {
     return (
       <ArabicGame
         key="arabic-offline"
         storageKey="arabic:offline:player"
-        playerName={playerName.trim() || "Player"}
-        onExit={() => setActiveGame(null)}
+        playerName={playerName.trim() || "Learner"}
+        onExit={() => setIsLearning(false)}
       />
     );
   }
@@ -80,7 +80,7 @@ export default function App() {
           <span className="home-brand-mark">
             <i /><i /><i /><i />
           </span>
-          <span>Our Game</span>
+          <span>Learn Arabic</span>
         </a>
 
         <div className="home-header-actions">
@@ -103,20 +103,20 @@ export default function App() {
         <section className="welcome-card">
           <div className="welcome-topline">
             <span className="welcome-icon"><SparkleIcon /></span>
-            <span className="welcome-kicker">YOUR PERSONAL GAME SPACE</span>
+            <span className="welcome-kicker">FOR ANYONE WHO WANTS TO LEARN ARABIC</span>
           </div>
 
-          <h1>Learn something <span>new every day.</span></h1>
+          <h1>Learn Arabic, <span>one step at a time.</span></h1>
           <p className="welcome-description">
-            A little play, a little learning. Explore at your own pace —
-            your progress stays on this device.
+            Start with a simple salam and move on to letters, words, grammar and
+            conversations. Learn at your own pace. Your progress stays on this device.
           </p>
 
           <div className="player-section">
-            <label htmlFor="offline-player-name">PLAYER NAME</label>
+            <label htmlFor="offline-player-name">YOUR NAME</label>
             <div className="player-input-wrap">
               <span className="player-avatar">
-                {(playerName.trim() || "P").charAt(0).toUpperCase()}
+                {(playerName.trim() || "L").charAt(0).toUpperCase()}
               </span>
               <input
                 id="offline-player-name"
@@ -132,19 +132,18 @@ export default function App() {
 
           <div className="games-heading">
             <div>
-              <span className="section-eyebrow">CHOOSE YOUR ADVENTURE</span>
-              <h2>Ready to play?</h2>
+              <span className="section-eyebrow">YOUR ARABIC COURSE</span>
+              <h2>Ready to learn?</h2>
             </div>
-            <span className="game-count">01 GAME</span>
           </div>
 
           <button
             className="arabic-game-card"
-            onClick={() => setActiveGame("arabic")}
+            onClick={() => setIsLearning(true)}
           >
             <span className="arabic-game-icon">ع</span>
             <span className="arabic-game-copy">
-              <span className="arabic-game-title">Arabic Adventure</span>
+              <span className="arabic-game-title">Arabic Course</span>
               <span className="arabic-game-description">
                 100 levels <b>·</b> Vocabulary <b>·</b> Revision
               </span>
@@ -162,7 +161,7 @@ export default function App() {
           </div>
         </section>
 
-        <p className="home-footnote">MADE FOR CURIOUS MINDS <span>✦</span></p>
+        <p className="home-footnote">MADE FOR ARABIC LEARNERS <span>✦</span></p>
       </main>
     </div>
   );
