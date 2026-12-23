@@ -1,6 +1,13 @@
 import world1 from "./world1";
 import world2 from "./world2";
 import world3 from "./world3";
+import world4 from "./world4";
+import world5 from "./world5";
+import world6 from "./world6";
+import world7 from "./world7";
+import world8 from "./world8";
+import world9 from "./world9";
+import world10 from "./world10";
 
 export const WORLDS = [
   { id: 1, name: "Arabic First Steps", tagline: "Salam aur pehli baat-cheet", color: "#34d399", icon: "Sparkles" },
@@ -49,38 +56,38 @@ const TITLES = [
   "Time Words: Today and Tomorrow",
   "Asking Questions: What, Where, How Much",
   "Vocabulary Mastery Challenge",
-  // World 4
-  "Introducing Yourself",
-  "Asking Someone's Name",
+  // World 4 (titles world4.js ke content ke mutabiq)
+  "What Is Your Name?",
   "Where Are You From?",
-  "Talking About Your Family",
-  "Asking for Directions",
-  "Shopping Conversations",
-  "Ordering Food",
-  "Asking for Prices",
-  "Daily Routines",
+  "Talking About Your Work",
+  "Introducing Your Family",
+  "Asking the Time",
+  "Hungry and Thirsty",
+  "Phone Conversations",
+  "Do You Understand?",
+  "Saying Goodbye",
   "Real-Life Conversation Challenge",
-  // World 5
+  // World 5 (titles world5.js ke content ke mutabiq)
+  "The Article 'Al'",
+  "Sun and Moon Letters",
+  "Demonstratives: This and That",
   "Masculine and Feminine",
-  "Singular and Plural",
   "Arabic Pronouns",
-  "Demonstrative Pronouns",
-  "Nouns and Adjectives",
-  "Basic Sentence Structure",
-  "Present Tense",
-  "Past Tense Introduction",
+  "My, Your, His, Her",
+  "Prepositions of Place",
   "Question Words",
+  "Present Tense",
   "Grammar Challenge",
-  // World 6
-  "Airport Vocabulary",
-  "Hotel Conversations",
+  // World 6 (titles world6.js ke content ke mutabiq)
+  "At the Airport",
   "Taxi and Transportation",
-  "Asking for Directions (Travel)",
+  "Hotel Conversations",
+  "Asking for Directions",
   "Restaurant Conversations",
-  "Emergency Phrases",
   "Shopping in Arabic",
-  "Visiting New Places",
-  "Travel-Related Questions",
+  "At the Mosque",
+  "Emergency Phrases",
+  "When You Are Lost",
   "Travel Simulation Challenge",
   // World 7
   "Reading Short Words",
@@ -115,7 +122,7 @@ const TITLES = [
   "Story Comprehension",
   "Translation Exercises",
   "Advanced Arabic Challenge",
-  // World 10
+  // World 10 (titles world10.js ke content ke mutabiq)
   "Complete Conversation Simulation",
   "Native-Style Dialogues",
   "Advanced Listening Tests",
@@ -128,9 +135,8 @@ const TITLES = [
   "Arabic Master Certification",
 ];
 
-// Har world ki file mein levels 1 se 10 hote hain. Global level id banane ke liye offset lagta hai:
-// World 1 = 1..10, World 2 = 11..20, World 3 = 21..30, wagaira.
-// Nayi world file banao to bas ek line yahan aur add kar do (jaise ...offset(world4, 30)).
+// World 1, 2, 3 ki files mein levels 1 se 10 hote hain, is liye 2 aur 3 par offset lagta hai.
+// World 4 se 10 ki files mein pehle se global ids hain (31..100), in par offset NAHI lagana.
 const offset = (world, start) =>
   Object.fromEntries(Object.entries(world).map(([k, v]) => [Number(k) + start, v]));
 
@@ -138,6 +144,13 @@ const CONTENT = {
   ...world1,
   ...offset(world2, 10),
   ...offset(world3, 20),
+  ...world4,
+  ...world5,
+  ...world6,
+  ...world7,
+  ...world8,
+  ...world9,
+  ...world10,
 };
 
 export const LEVELS = TITLES.map((title, i) => ({

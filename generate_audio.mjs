@@ -5,12 +5,23 @@ import crypto from "crypto";
 
 const SRC = "src";
 const OUT = "public/audio";
-const VOICE = "ar-SA-HamedNeural";
 
-// code ki saari strings jin mein Arabic ho
+// pehli awaz main hai, doosri fallback
+const AR_VOICES = ["ar-SA-HamedNeural", "ar-SA-ZariyahNeural"];
+const UR_VOICES = ["ur-PK-AsadNeural", "ur-PK-UzmaNeural"];
+
+// code ki saari strings jin mein Arabic/Urdu ho
 const STR_RE = /(["'`])((?:(?!\1)[^\n\\])*[\u0600-\u06FF](?:(?!\1)[^\n\\])*)\1/g;
 
+// ye huroof hon to string Urdu samjhi jayegi (Urdu wale ک aur ی bhi)
+const URDU_RE = /[ٹڈڑںھہۂۃےۓپچژگکی]/;
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const makeTts = (voice) =>
+  new EdgeTTS({ voice, lang: voice.slice(0, 5), timeout: 30000 });
+
+const hasAudio = (file) => fs.existsSync(file) && fs.statSync(file).size > 0;
 
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -28,38 +39,44 @@ for (const f of walk(SRC)) {
     const s = m[2].trim();
     const arabicChars = (s.match(/[\u0600-\u06FF]/g) || []).length;
     const latinChars = (s.match(/[A-Za-z]/g) || []).length;
-    // sirf wahi strings jo zyada tar Arabic hon (Roman Urdu explanations skip)
+    // sirf wahi strings jo zyada tar Arabic/Urdu hon (Roman Urdu explanations skip)
     if (arabicChars > 0 && latinChars <= arabicChars * 0.3) found.add(s);
   }
 }
 
-console.log(`${found.size} Arabic strings mili`);
+console.log(`${found.size} Arabic/Urdu strings mili`);
 fs.mkdirSync(OUT, { recursive: true });
 
-const tts = new EdgeTTS({ voice: VOICE, lang: "ar-SA" });
 const manifest = {};
 const failed = [];
 
 // ---------- Audio banao (retry + delay ke saath) ----------
 for (const t of found) {
+  const isUrdu = URDU_RE.test(t);
+  const voices = isUrdu ? UR_VOICES : AR_VOICES;
+  const key = isUrdu ? "ur:" + t : t; // Urdu ki alag file
   const name =
-    crypto.createHash("md5").update(t, "utf8").digest("hex").slice(0, 12) + ".mp3";
+    crypto.createHash("md5").update(key, "utf8").digest("hex").slice(0, 12) + ".mp3";
   const file = path.join(OUT, name);
 
-  if (fs.existsSync(file)) {
-    manifest[t] = name; // pehle se bani hui file
+  // pehle se bani hui file (khali file dobara banegi)
+  if (hasAudio(file)) {
+    manifest[t] = name;
     continue;
   }
 
   let ok = false;
   for (let attempt = 1; attempt <= 4 && !ok; attempt++) {
+    const voice = voices[attempt <= 2 ? 0 : 1]; // 3rd, 4th try: doosri awaz
     try {
-      await tts.ttsPromise(t, file);
+      await makeTts(voice).ttsPromise(t, file);
+      if (!hasAudio(file)) throw new Error("khali audio");
       ok = true;
-      console.log("made:", t);
+      console.log(`made (${voice}):`, t);
     } catch (e) {
-      console.log(`retry ${attempt} (${e.message}):`, t);
-      await sleep(2000 * attempt); // 2s, 4s, 6s, 8s
+      fs.rmSync(file, { force: true }); // adhoori file hata do
+      console.log(`retry ${attempt} [${voice}] (${e?.message ?? e}):`, t);
+      if (attempt < 4) await sleep(2000 * attempt); // 2s, 4s, 6s
     }
   }
 

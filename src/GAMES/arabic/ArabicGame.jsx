@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import {
-  ArrowLeft, Home, Map as MapIcon, CalendarDays, Award, TrendingUp, User, BookOpen, Ticket,
+  ArrowLeft, ChevronDown, Coins, MoreHorizontal, Home, Map as MapIcon, CalendarDays,
+  Award, TrendingUp, User, BookOpen, Ticket,
 } from "lucide-react";
 import "./arabic.css";
 import "./vocab.css";
+import "./arabic-shell.css";
 import useProgress, { todayKey } from "./useProgress";
 import { LEVELS, nextLevelFor, learnedItems } from "./data";
 import {
@@ -12,12 +14,7 @@ import {
 } from "./rewards";
 import { buildLevelQuiz, buildPractice, buildDailyQuiz } from "./quiz";
 import {
-  buildVocabSession,
-  introduceWord,
-  addSpoken,
-  answerWord,
-  markMatched,
-  dueIds,
+  buildVocabSession, introduceWord, addSpoken, answerWord, markMatched, dueIds,
 } from "./vocabEngine";
 import * as vocabData from "./vocabData";
 import { warmVoices } from "./speech";
@@ -28,36 +25,32 @@ import {
 } from "./Screens";
 import { VocabHome, Flashcards, VocabResult, VocabGoals, GoalToast } from "./VocabScreens";
 
+// Neeche wali bar: roz istemal wale 4 tabs, baaqi "Aur" ke andar
 const NAV = [
   { id: "dashboard", label: "Home", Icon: Home },
   { id: "map", label: "Map", Icon: MapIcon },
   { id: "daily", label: "Daily", Icon: CalendarDays },
   { id: "vocab", label: "Vocab", Icon: BookOpen },
+];
+const MORE = [
   { id: "achievements", label: "Badges", Icon: Award },
   { id: "stats", label: "Stats", Icon: TrendingUp },
   { id: "profile", label: "Profile", Icon: User },
 ];
-
-// ---------- Promo codes ----------
-// skipUpTo: is level number tak ke saare levels khud complete ho jate hain.
-// World 1 = levels 1 se 10, is liye WORLD2 code se World 1 khatam ho jata hai.
-// Naya code add karna ho to yahan ek line aur likh do.
-// vocabCats: in categories ke saare alfaaz seekhe hue + master ho jate hain.
-// Yahan category ke naam / id ka koi hissa likho (chhote huroof mein).
-const PROMO_CODES = {
-  WORLD2: {
-    skipUpTo: 10,
-    label: "World 1",
-    vocabCats: ["everyday", "greeting", "family"],
-  },
+const TITLES = {
+  dashboard: "Home", map: "World map", daily: "Daily challenge", vocab: "Vocabulary",
+  "vocab-result": "Vocabulary", achievements: "Badges", stats: "Stats",
+  profile: "Profile", level: "Lesson", result: "Result",
 };
-
+const PROMO_CODES = {
+  WORLD2: { skipUpTo: 10, label: "World 1", vocabCats: ["everyday", "greeting", "family"] },
+  UNLOCKALL: { skipUpTo: LEVELS.length, label: "Saare levels" },
+};
 // vocabData.js ke andar jitne bhi alfaaz hain unhein dhoondta hai
 // (chahe woh seedhi list mein hon ya category ke andar `words` mein).
 function collectVocab() {
   const out = new Map();
-  const catOf = (w) =>
-    String(w.cat ?? w.category ?? w.categoryId ?? w.catId ?? "").toLowerCase();
+  const catOf = (w) => String(w.cat ?? w.category ?? w.categoryId ?? w.catId ?? "").toLowerCase();
   const add = (w, key) => {
     if (!w || typeof w !== "object" || w.id == null) return;
     const k = key || catOf(w);
@@ -67,10 +60,7 @@ function collectVocab() {
     if (!Array.isArray(v)) return;
     v.forEach((item) => {
       if (item && Array.isArray(item.words)) {
-        const key = [item.id, item.title, item.name, item.label]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
+        const key = [item.id, item.title, item.name, item.label].filter(Boolean).join(" ").toLowerCase();
         item.words.forEach((w) => add(w, key));
       } else {
         add(item);
@@ -82,70 +72,59 @@ function collectVocab() {
 
 function PromoBox({ onApply, message }) {
   const [code, setCode] = useState("");
-  const submit = () => {
+  const [open, setOpen] = useState(false);
+  const submit = (e) => {
+    e.preventDefault();
     if (!code.trim()) return;
     onApply(code);
     setCode("");
   };
   return (
-    <div
-      style={{
-        margin: "12px auto",
-        maxWidth: 560,
-        padding: "12px 14px",
-        borderRadius: 14,
-        border: "1px dashed var(--ar)",
-        background: "rgba(255,255,255,0.04)",
-      }}
-    >
-      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+    <section className="arx-promo">
+      <button type="button" className="arx-promo-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         <Ticket size={18} />
-        <input
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && submit()}
-          placeholder="Promo code likho"
-          autoCapitalize="characters"
-          spellCheck={false}
-          style={{
-            flex: 1,
-            minWidth: 140,
-            padding: "9px 12px",
-            borderRadius: 10,
-            border: "1px solid rgba(255,255,255,0.18)",
-            background: "rgba(0,0,0,0.25)",
-            color: "inherit",
-            fontSize: 14,
-            letterSpacing: 1,
-            textTransform: "uppercase",
-          }}
-        />
-        <button
-          onClick={submit}
-          style={{
-            padding: "9px 16px",
-            borderRadius: 10,
-            border: "none",
-            background: "var(--ar)",
-            color: "var(--ar-ink)",
-            fontWeight: 700,
-            cursor: "pointer",
-          }}
-        >
-          Apply
-        </button>
-      </div>
-      {message && (
-        <div
-          style={{
-            marginTop: 8,
-            fontSize: 13,
-            color: message.ok ? "#4ade80" : "#f87171",
-          }}
-        >
-          {message.text}
-        </div>
+        <span>Promo code hai?</span>
+        <ChevronDown size={18} className={open ? "arx-flip" : ""} />
+      </button>
+      {open && (
+        <form className="arx-promo-form" onSubmit={submit}>
+          <input
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="Code likho"
+            aria-label="Promo code"
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            autoFocus
+          />
+          <button type="submit" className="arx-btn primary" disabled={!code.trim()}>Lagao</button>
+        </form>
       )}
+      {message && (
+        <p role="status" className={`arx-msg ${message.ok ? "ok" : "bad"}`}>{message.text}</p>
+      )}
+    </section>
+  );
+}
+
+// Browser ke window.confirm ki jagah saaf popup
+function ConfirmDialog({ ask, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className="arx-overlay" onClick={onClose}>
+      <div className="arx-dialog" role="alertdialog" aria-modal="true" aria-label={ask.title} onClick={(e) => e.stopPropagation()}>
+        <h2>{ask.title}</h2>
+        <p>{ask.text}</p>
+        <div className="arx-actions">
+          <button className="arx-btn" onClick={onClose} autoFocus>Nahi, wapas</button>
+          <button className="arx-btn primary" onClick={() => { onClose(); ask.action(); }}>{ask.yes}</button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -156,14 +135,21 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
   const [flow, setFlow] = useState(null); // { levelId, phase: lesson|practice|quiz, qs }
   const [dailyQs, setDailyQs] = useState(null);
   const [result, setResult] = useState(null);
-  const [vocabSession, setVocabSession] = useState(null); // { mode, cat, kind, title, words|questions, review, known }
+  const [vocabSession, setVocabSession] = useState(null);
   const [vocabMsg, setVocabMsg] = useState("");
   const [toast, setToast] = useState(null);
   const [promoMsg, setPromoMsg] = useState(null); // { ok, text }
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [ask, setAsk] = useState(null); // { title, text, yes, action }
 
   useEffect(() => {
     warmVoices();
   }, []);
+
+  // Naya screen hamesha upar se shuru ho
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen, flow?.phase]);
 
   // Vocabulary daily goals poore hote hi reward khud mil jata hai
   useEffect(() => {
@@ -178,6 +164,8 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
 
   const go = (s) => {
     setScreen(s);
+    setMoreOpen(false);
+    setPromoMsg(null);
     setFlow(null);
     setDailyQs(null);
     setResult(null);
@@ -188,19 +176,17 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
   const applyPromo = (raw) => {
     const code = String(raw).trim().toUpperCase();
     const promo = PROMO_CODES[code];
-
     if (!promo) {
       setPromoMsg({ ok: false, text: "Yeh promo code galat hai." });
       return;
     }
-
     const used = progress.promosUsed || [];
     if (used.includes(code)) {
       setPromoMsg({ ok: false, text: "Yeh promo code pehle hi use ho chuka hai." });
       return;
     }
 
-    // Jo levels baaqi hain unhein ek ek kar ke pass karwao (game ka apna reward logic chalta hai)
+    // Jo levels baaqi hain unhein ek ek kar ke pass karwao
     let p = progress;
     let last = null;
     for (let i = 0; i < promo.skipUpTo; i++) {
@@ -210,12 +196,10 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
       last = id;
     }
 
-    // Vocabulary categories: alfaaz introduce karo aur sahi jawab de kar master bana do
+    // Vocabulary categories: alfaaz introduce karo aur master bana do
     let vocabCount = 0;
-    if (promo.vocabCats && promo.vocabCats.length) {
-      const words = collectVocab().filter((w) =>
-        promo.vocabCats.some((c) => w.key.includes(c))
-      );
+    if (promo.vocabCats?.length) {
+      const words = collectVocab().filter((w) => promo.vocabCats.some((c) => w.key.includes(c)));
       if (words.length) {
         let v = p.vocab;
         words.forEach(({ id }) => {
@@ -234,6 +218,9 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
 
     const nextId = nextLevelFor(g.next);
     const vocabNote = vocabCount ? ` ${vocabCount} vocabulary alfaaz bhi master ho gaye.` : "";
+    setScreen("map");
+    setFlow(null);
+    setResult(null);
     setPromoMsg({
       ok: true,
       text:
@@ -241,9 +228,6 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
           ? `${promo.label} complete! Ab World 2 (Level ${nextId}) se shuru karo.`
           : `${promo.label} complete ho gaya!`) + vocabNote,
     });
-    setScreen("map");
-    setFlow(null);
-    setResult(null);
   };
 
   // ---------- Levels ----------
@@ -270,12 +254,8 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
       const g = grantAchievements(next);
       setProgress(g.next);
       setResult({
-        kind: "level",
-        passed: true,
-        levelId,
-        reward,
-        unlocked: g.unlocked,
-        nextId: nextLevelFor(g.next),
+        kind: "level", passed: true, levelId, reward,
+        unlocked: g.unlocked, nextId: nextLevelFor(g.next),
       });
     }
     setFlow(null);
@@ -313,12 +293,7 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
     }
     setVocabMsg("");
     setResult(null);
-    setVocabSession({
-      mode,
-      cat,
-      known: new Set(Object.keys(progress.vocab.words)),
-      ...s,
-    });
+    setVocabSession({ mode, cat, known: new Set(Object.keys(progress.vocab.words)), ...s });
     setScreen(s.kind === "cards" ? "vocab-cards" : "vocab-quiz");
   };
 
@@ -345,15 +320,8 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
     const g = grantAchievements(next);
     setProgress(g.next);
     setResult({
-      kind: "quiz",
-      mode: vocabSession.mode,
-      cat: vocabSession.cat,
-      title: vocabSession.title,
-      total,
-      correct,
-      xp: reward.xp,
-      coins: reward.coins,
-      unlocked: g.unlocked,
+      kind: "quiz", mode: vocabSession.mode, cat: vocabSession.cat, title: vocabSession.title,
+      total, correct, xp: reward.xp, coins: reward.coins, unlocked: g.unlocked,
     });
     setVocabSession(null);
     setScreen("vocab-result");
@@ -364,17 +332,8 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
     const g = grantAchievements(next);
     setProgress(g.next);
     setResult({
-      kind: "cards",
-      mode: vocabSession.mode,
-      cat: vocabSession.cat,
-      title: vocabSession.title,
-      viewed,
-      newWords,
-      total: 0,
-      correct: 0,
-      xp: 0,
-      coins: 0,
-      unlocked: g.unlocked,
+      kind: "cards", mode: vocabSession.mode, cat: vocabSession.cat, title: vocabSession.title,
+      viewed, newWords, total: 0, correct: 0, xp: 0, coins: 0, unlocked: g.unlocked,
     });
     setVocabSession(null);
     setScreen("vocab-result");
@@ -395,46 +354,68 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
 
   const equipTheme = (id) => setProgress((p) => ({ ...p, theme: id }));
 
-  const resetAll = () => {
-    if (window.confirm("Saari Arabic progress (lessons aur vocabulary) delete ho jayegi. Pakka?")) {
-      reset();
-      go("welcome");
-    }
-  };
+  const resetAll = () =>
+    setAsk({
+      title: "Saari progress delete karein?",
+      text: "Lessons aur vocabulary dono mit jayenge. Yeh wapas nahi aa sakte.",
+      yes: "Haan, delete karo",
+      action: () => {
+        reset();
+        go("welcome");
+      },
+    });
+
+  // Quiz chhorne se pehle poochho, taake ghalti se tap na ho
+  const confirmQuit = (to) => () =>
+    setAsk({
+      title: "Beech mein chhor dein?",
+      text: "Yeh round poora nahi hoga.",
+      yes: "Haan, chhor do",
+      action: () => go(to),
+    });
 
   const inQuiz =
     (screen === "level" && flow && flow.phase !== "lesson") ||
     screen === "daily-quiz" ||
     screen === "vocab-quiz" ||
     screen === "vocab-cards";
+  const showChrome = !inQuiz && screen !== "welcome";
 
   let navActive = screen;
   if (screen === "level" || screen === "result") navActive = "map";
   if (screen.startsWith("vocab")) navActive = "vocab";
+  const moreActive = MORE.some((m) => m.id === navActive);
+
+  const tab = ({ id, label, Icon: NavIcon }) => (
+    <button
+      key={id}
+      className={navActive === id ? "active" : ""}
+      aria-current={navActive === id ? "page" : undefined}
+      onClick={() => go(id)}
+    >
+      <NavIcon size={22} />
+      <span>{label}</span>
+    </button>
+  );
 
   return (
-    <div className="ar-root stage wide" style={{ "--ar": theme.color, "--ar-ink": theme.ink }}>
+    <div
+      className={`ar-root stage wide ${showChrome ? "arx-has-nav" : ""}`}
+      style={{ "--ar": theme.color, "--ar-ink": theme.ink }}
+    >
       {toast && <GoalToast goals={toast} onClose={() => setToast(null)} />}
+      {ask && <ConfirmDialog ask={ask} onClose={() => setAsk(null)} />}
 
-      {!inQuiz && screen !== "welcome" && (
-        <div className="ar-top">
-          <button className="ar-back" onClick={onExit} aria-label="Hub pe wapas" title="Hub pe wapas">
-            <ArrowLeft size={18} />
+      {showChrome && (
+        <header className="arx-header">
+          <button className="arx-icon" onClick={onExit} aria-label="Hub pe wapas" title="Hub pe wapas">
+            <ArrowLeft size={20} />
           </button>
-          <nav className="ar-nav">
-            {NAV.map(({ id, label, Icon: NavIcon }) => (
-              <button
-                key={id}
-                className={navActive === id ? "active" : ""}
-                onClick={() => go(id)}
-                aria-label={label}
-              >
-                <NavIcon size={16} />
-                <span>{label}</span>
-              </button>
-            ))}
-          </nav>
-        </div>
+          <h1>{TITLES[screen] || "Arabic"}</h1>
+          <span className="arx-coins" aria-label={`${progress.coins} coins`}>
+            <Coins size={16} /> {progress.coins}
+          </span>
+        </header>
       )}
 
       {screen === "welcome" && (
@@ -463,8 +444,10 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
 
       {screen === "map" && (
         <>
-          <PromoBox onApply={applyPromo} message={promoMsg} />
+          {/* Promo ka kamyabi message upar dikhta hai */}
+          {promoMsg?.ok && <p role="status" className="arx-msg ok">{promoMsg.text}</p>}
           <WorldMap progress={progress} onStart={openLevel} />
+          <PromoBox onApply={applyPromo} message={promoMsg?.ok ? null : promoMsg} />
         </>
       )}
 
@@ -484,7 +467,7 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
           title="Practice"
           questions={flow.qs}
           onFinish={() => startPhase("quiz")}
-          onQuit={() => go("map")}
+          onQuit={confirmQuit("map")}
         />
       )}
 
@@ -494,7 +477,7 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
           title={`Level ${flow.levelId} Quiz`}
           questions={flow.qs}
           onFinish={finishQuiz}
-          onQuit={() => go("map")}
+          onQuit={confirmQuit("map")}
         />
       )}
 
@@ -511,7 +494,7 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
           title="Daily Challenge"
           questions={dailyQs}
           onFinish={finishDaily}
-          onQuit={() => go("daily")}
+          onQuit={confirmQuit("daily")}
         />
       )}
 
@@ -526,7 +509,6 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
         />
       )}
 
-      {/* Vocabulary */}
       {screen === "vocab" && (
         <VocabHome
           progress={progress}
@@ -545,7 +527,7 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
           onIntroduce={(id) => setProgress((p) => ({ ...p, vocab: introduceWord(p.vocab, id) }))}
           onSpoke={() => setProgress((p) => ({ ...p, vocab: addSpoken(p.vocab) }))}
           onFinish={finishVocabCards}
-          onQuit={() => go("vocab")}
+          onQuit={confirmQuit("vocab")}
         />
       )}
 
@@ -557,7 +539,7 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
           questions={vocabSession.questions}
           onAnswer={onVocabAnswer}
           onFinish={finishVocabQuiz}
-          onQuit={() => go("vocab")}
+          onQuit={confirmQuit("vocab")}
         />
       )}
 
@@ -581,6 +563,24 @@ export default function ArabicGame({ storageKey, playerName, onExit }) {
           onEquip={equipTheme}
           onReset={resetAll}
         />
+      )}
+
+      {showChrome && (
+        <>
+          {moreOpen && <div className="arx-scrim" onClick={() => setMoreOpen(false)} />}
+          <nav className="arx-tabs" aria-label="Main menu">
+            {moreOpen && <div className="arx-more">{MORE.map(tab)}</div>}
+            {NAV.map(tab)}
+            <button
+              className={moreActive || moreOpen ? "active" : ""}
+              onClick={() => setMoreOpen((o) => !o)}
+              aria-expanded={moreOpen}
+            >
+              <MoreHorizontal size={22} />
+              <span>Aur</span>
+            </button>
+          </nav>
+        </>
       )}
     </div>
   );
