@@ -9,11 +9,11 @@ const L31 = {
   tip: "Mard se 'ismuka', aurat se 'ismuki'.",
   items: [
     w("مَا اسْمُكَ؟", "Ma ismuka?", "What is your name?", "آپ کا نام کیا ہے؟"),
-    w("اِسْمِي أَحْمَدُ", "Ismi Ahmad", "My name is Ahmad", "میرا نام احمد ہے"),
+    w("اِسْمِي أَحْمَدُ", "Ismi Fuzail", "My name is Fuzail", "میرا نام احمد ہے"),
     w("تَشَرَّفْنَا", "Tasharrafna", "Nice to meet you", "آپ سے مل کر خوشی ہوئی"),
     w("وَأَنْتَ؟", "Wa anta?", "And you?", "اور آپ؟"),
   ],
-  examples: [w("اِسْمِي فَاطِمَةُ، وَأَنْتَ؟", "Ismi Fatimah, wa anta?", "My name is Fatimah, and you?", "میرا نام فاطمہ ہے، اور آپ؟")],
+  examples: [w("اِسْمِي فَاطِمَةُ، وَأَنْتَ؟", "Ismi Muqadas, wa anta?", "My name is Muqadas, and you?", "میرا نام فاطمہ ہے، اور آپ؟")],
 };
 L31.dialogue = conv([L31.items[0]], [L31.items[1]]);
 
